@@ -26,6 +26,24 @@ describe("command parser", () => {
     });
   });
 
+  it("requires explicit scope for a bulk close", () => {
+    expect(() => parseCommand("close issues in Acme/Widgets")).toThrow(ParseError);
+    expect(parseCommand("close every issues in Acme/Widgets")).toEqual({
+      type: "close_all_issues",
+      repository: "Acme/Widgets",
+    });
+  });
+
+  it("rejects dot path components and keeps valid dot-prefixed names", () => {
+    for (const name of ["./repo", "../repo", "acme/.", "acme/.."]) {
+      expect(() => parseCommand("list issues in " + name)).toThrow(ParseError);
+    }
+    expect(parseCommand("list issues in Acme/.github")).toEqual({
+      type: "list_open_issues",
+      repository: "Acme/.github",
+    });
+  });
+
   it("rejects unknown commands", () => {
     expect(() => parseCommand("rename repo acme/widgets")).toThrow(ParseError);
   });

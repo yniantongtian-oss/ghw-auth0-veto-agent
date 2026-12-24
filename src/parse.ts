@@ -19,7 +19,7 @@ const LIST_ISSUES = new RegExp(
 );
 const DELETE_REPO = new RegExp(`^${PLEASE}delete\\s+(?:the\\s+)?repo(?:sitory)?\\s+${REPO}$`, "i");
 const CLOSE_ISSUES = new RegExp(
-  `^${PLEASE}close\\s+(?:all\\s+|every\\s+)?issues(?:\\s+(?:in|for|on))?\\s+${REPO}$`,
+  `^${PLEASE}close\\s+(?:all\\s+|every\\s+)issues(?:\\s+(?:in|for|on))?\\s+${REPO}$`,
   "i",
 );
 const ARCHIVE_REPO = new RegExp(`^${PLEASE}archive\\s+(?:the\\s+)?repo(?:sitory)?\\s+${REPO}$`, "i");
@@ -62,8 +62,9 @@ export function usage(): string {
 function takeRepo(original: string, pattern: RegExp): string | undefined {
   const match = pattern.exec(original);
   if (!match?.[1]) return undefined;
-  const lower = original.toLowerCase();
-  const at = lower.indexOf(match[1].toLowerCase());
-  if (at < 0) return match[1];
-  return original.slice(at, at + match[1].length);
+  const repository = match[1];
+  if (repository.split("/").some(part => part === "." || part === "..")) {
+    throw new ParseError("Expected a repository in owner/name form.");
+  }
+  return repository;
 }
